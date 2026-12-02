@@ -90,14 +90,42 @@ nav a.l:hover{color:var(--azul)}
 .card div{padding:16px 20px 20px;display:grid;gap:2px}
 .card a{font-size:15px;font-weight:500;color:var(--azul)}
 .card .ig{display:block;color:var(--mute);font-weight:400}
-.book{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
-.steps{list-style:none;counter-reset:s;margin:24px 0 0;padding:0;display:grid;gap:18px}
-.steps li{counter-increment:s;display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:16px}
-.steps li::before{content:counter(s);grid-row:span 2;width:52px;height:52px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font:700 24px "Bodoni Moda",Didot,Georgia,serif}
-.steps b{font-size:19px}
-.steps span{color:var(--mute)}
-.go{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px);display:grid;gap:14px}
-.go .btn{width:100%}
+.book{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+.aviso{background:#fff4d6;color:#3d2f00;border-radius:14px;padding:12px 16px;margin-bottom:18px}
+.aviso[hidden]{display:none}
+#f{display:grid;gap:20px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+#f label{display:grid;gap:6px;font-weight:500;font-size:15px}
+#f select,#f input{font:16px Archivo,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#f select:focus-visible,#f input:focus-visible,.pick:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:500;font-size:15px;margin-bottom:8px;padding:0}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.who{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.days .pick{flex:none;width:68px;scroll-snap-align:start;display:grid;line-height:1.2;padding:8px 0}
+.days .pick b{font:700 22px "Bodoni Moda",Didot,Georgia,serif}
+.days .pick small{font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.pick{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Archivo,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px}
+.pick .av{width:30px;height:30px;border-radius:50%;flex:none;background:#e9edf2 var(--i) 50% 20%/cover no-repeat}
+.pick:hover:not(:disabled){border-color:var(--azul)}
+.pick[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pick:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.empty{color:var(--mute);font-size:15px;grid-column:1/-1;margin:0}
+.err{color:#d0213b;font-size:14px;font-weight:500;min-height:1em}
+.mute{color:var(--mute)}
+#go:disabled{opacity:.6;cursor:wait}
+.resumo{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:14px;position:sticky;top:84px}
+.resumo a{color:#fff}
+.resumo dl{margin:12px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}
+.resumo dt{color:#9db4d6}
+.resumo dd{margin:0;text-align:right;font-weight:500}
+.resumo dd.tot{font:700 26px "Bodoni Moda",Didot,Georgia,serif}
+.resumo .btn{width:100%}
+#done{display:grid;gap:10px}
+#done[hidden],#sumBox[hidden]{display:none}
+#done h3{color:#7ef0a2}
+.code b{font:700 22px "Bodoni Moda",Didot,Georgia,serif;letter-spacing:.06em}
 .visit{background:var(--navy);color:#fff}
 .visit .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
 .visit h3{margin-bottom:12px}
@@ -117,7 +145,7 @@ footer .badge{width:40px;height:40px}
 footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:900px){.visit .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.visit .grid>div:last-child{grid-column:1/-1}.book{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.crew{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.card div{padding:10px 10px 14px}.card h3{font-size:20px}.card a{font-size:13px}.menu{grid-template-columns:minmax(0,1fr)}.space .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.crew{grid-template-columns:minmax(0,1fr);gap:12px}.card{grid-template-columns:112px minmax(0,1fr);align-items:center}.card .pic{aspect-ratio:auto;height:100%;min-height:124px}.card div{padding:12px 16px}.card h3{font-size:22px}.card a{font-size:15px}.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "c"}nav a.l{display:none}.visit .grid{grid-template-columns:minmax(0,1fr)}.hero .cta .btn{flex:1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.who{grid-template-columns:repeat(2,minmax(0,1fr))}.resumo{position:static}.crew{grid-template-columns:minmax(0,1fr);gap:12px}.card{grid-template-columns:112px minmax(0,1fr);align-items:center}.card .pic{aspect-ratio:auto;height:100%;min-height:124px}.card div{padding:12px 16px}.card h3{font-size:22px}.card a{font-size:15px}.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "c"}nav a.l{display:none}.visit .grid{grid-template-columns:minmax(0,1fr)}.hero .cta .btn{flex:1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <style>/* fotos embutidas */
@@ -141,7 +169,7 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   <a class="l" href="#servicos">Serviços</a>
   <a class="l" href="#espaco">O espaço</a>
   <a class="l" href="#visita">Contato</a>
-  <a class="btn solid" href="https://sites.appbarber.com.br/barbeariabobdoc-5eif">Agendar</a>
+  <a class="btn solid" href="#agendar">Agendar</a>
 </div></nav>
 
 <header class="hero band" id="inicio"><div class="wrap">
@@ -151,8 +179,8 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   </div>
   <figure class="crop ph"><i class="im" role="img" aria-label="Barbeiro da Bob do Corte finalizando um corte na tesoura" style="--i:var(--s1);width:119.455%;left:-19.455%;top:-43.689%"></i></figure>
   <div class="c">
-    <p class="lead">Degradê, corte social, na tesoura, barba, luzes e platinado, em Quintas, Natal. Marque seu horário online e chegue na hora certa.</p>
-    <div class="cta"><a class="btn solid" href="https://sites.appbarber.com.br/barbeariabobdoc-5eif">Agendar horário</a><a class="btn ghost" href="#servicos">Ver preços</a></div>
+    <p class="lead">Degradê, corte social, na tesoura, barba, luzes e platinado, em Quintas, Natal. Marque seu horário aqui mesmo e chegue na hora certa.</p>
+    <div class="cta"><a class="btn solid" href="#agendar">Agendar horário</a><a class="btn ghost" href="#servicos">Ver preços</a></div>
     <div class="open" id="open"><i></i><span>Confira o horário de hoje</span></div>
   </div>
 </div></header>
@@ -170,7 +198,7 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </div></section>
 
 <section class="band" id="servicos"><div class="wrap">
-  <div class="head"><h2>Serviços e preços</h2><p>Do pezinho de R$ 10 ao platinado. Clique em qualquer serviço para agendar direto no AppBarber.</p></div>
+  <div class="head"><h2>Serviços e preços</h2><p>Do pezinho de R$ 10 ao platinado. Toque em um serviço para já deixá-lo escolhido no agendamento.</p></div>
   <div class="menu" id="menu"></div>
   <p class="note">Preços e tempos conforme a página da barbearia no AppBarber em dezembro de 2026. "A partir de" varia com o tamanho do cabelo e da barba.</p>
 </div></section>
@@ -192,23 +220,38 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 </div></section>
 
 <section class="band" id="equipe"><div class="wrap">
-  <div class="head"><h2>Quem vai cuidar de você</h2><p>Escolha seu barbeiro na hora de agendar.</p></div>
+  <div class="head"><h2>Quem vai cuidar de você</h2><p>Toque em "Agendar com" para já escolher o barbeiro.</p></div>
   <div class="crew" id="crew"></div>
 </div></section>
 
-<section class="band" id="agendar" style="padding-top:0"><div class="wrap book">
-  <div>
-    <h2>Agende em três toques</h2>
-    <ol class="steps">
-      <li><b>Escolha o serviço</b><span>Corte, barba, combo, luzes ou platinado.</span></li>
-      <li><b>Escolha o barbeiro</b><span>Bob, Ewerton ou Joab.</span></li>
-      <li><b>Escolha o horário</b><span>Você vê só os horários livres e recebe a confirmação no app.</span></li>
-    </ol>
-  </div>
-  <div class="go">
-    <p>O agendamento é feito pelo AppBarber, no site ou no aplicativo. Prefere conversar? Chame no WhatsApp.</p>
-    <a class="btn solid" href="https://sites.appbarber.com.br/barbeariabobdoc-5eif">Agendar no AppBarber</a>
-    <a class="btn ghost" href="https://wa.me/5584988654992">WhatsApp (84) 98865-4992</a>
+<section class="band" id="agendar"><div class="wrap">
+  <div class="head"><h2>Agende seu horário</h2><p>Escolha serviço, barbeiro, dia e horário. Você vê só os horários livres, e a barbearia recebe seu agendamento na hora.</p></div>
+  <p class="aviso" id="aviso" hidden>A agenda online está sendo configurada. Por enquanto, agende pelo WhatsApp <a href="https://wa.me/5584988654992">(84) 98865-4992</a>.</p>
+  <div class="book">
+    <form id="f" novalidate>
+      <label for="svc">Serviço<select id="svc"></select></label>
+      <fieldset><legend>Barbeiro</legend><div class="who" id="who"></div></fieldset>
+      <fieldset><legend>Dia</legend><div class="days" id="days"></div></fieldset>
+      <fieldset><legend id="slotsLbl">Horário</legend><div class="slots" id="slots" aria-live="polite"></div></fieldset>
+      <div class="row">
+        <label for="nome">Seu nome<input id="nome" autocomplete="name" maxlength="80" placeholder="Ex.: João Silva"></label>
+        <label for="tel">Seu WhatsApp<input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000"></label>
+      </div>
+      <label for="obs">Observação (opcional)<input id="obs" maxlength="200" placeholder="Ex.: é para meu filho de 8 anos"></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn solid" type="submit" id="go">Confirmar agendamento</button>
+      <p class="small mute">Seu nome e WhatsApp vão só para a barbearia, para confirmar ou remarcar com você.</p>
+    </form>
+    <aside class="resumo" aria-live="polite">
+      <div id="sumBox"><h3>Seu agendamento</h3><dl id="sum"></dl></div>
+      <div id="done" hidden>
+        <h3>Horário marcado!</h3>
+        <p id="doneTxt"></p>
+        <p class="code">Código <b id="doneId"></b></p>
+        <button class="btn ghost" type="button" id="again">Marcar outro horário</button>
+      </div>
+      <p class="small">Precisa remarcar ou cancelar? Chame no WhatsApp <a href="https://wa.me/5584988654992">(84) 98865-4992</a>.</p>
+    </aside>
   </div>
 </div></section>
 
@@ -222,7 +265,7 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 <script>
 {
-const book='https://sites.appbarber.com.br/barbeariabobdoc-5eif';
+const book='#agendar';
 const groups=[
   {g:'Cortes',items:[
     ['Corte degradê',27,45],['Corte degradê navalhado',27,45],['Corte social',22,45],['Corte todo na tesoura',27,45],['Pezinho',10,10]]},
@@ -241,9 +284,9 @@ const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dur=m=>m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min';
 
-$('menu').innerHTML=groups.map(g=>`<div class="cat"><h3 class="ch">${g.g}</h3>${g.items.map(([n,p,t,f])=>`<a class="item" href="${book}"><h4>${n}</h4><span class="p">${f?'<small>a partir de </small>':''}R$ ${p}</span><small>${dur(t)}</small></a>`).join('')}</div>`).join('');
+$('menu').innerHTML=groups.map(g=>`<div class="cat"><h3 class="ch">${g.g}</h3>${g.items.map(([n,p,t,f])=>`<a class="item" href="${book}" data-s="${n}"><h4>${n}</h4><span class="p">${f?'<small>a partir de </small>':''}R$ ${p}</span><small>${dur(t)}</small></a>`).join('')}</div>`).join('');
 
-$('crew').innerHTML=crew.map(c=>`<article class="card"><span class="pic" role="img" aria-label="${c.n}, barbeiro da Bob do Corte" style="--i:var(--${c.f})"></span><div><h3>${c.n}</h3><a href="${book}">Agendar com ${c.n}</a>${c.ig?`<a class="ig" href="https://www.instagram.com/${c.ig}/">@${c.ig}</a>`:''}</div></article>`).join('');
+$('crew').innerHTML=crew.map(c=>`<article class="card"><span class="pic" role="img" aria-label="${c.n}, barbeiro da Bob do Corte" style="--i:var(--${c.f})"></span><div><h3>${c.n}</h3><a href="${book}" data-b="${c.n}">Agendar com ${c.n}</a>${c.ig?`<a class="ig" href="https://www.instagram.com/${c.ig}/">@${c.ig}</a>`:''}</div></article>`).join('');
 
 const now=new Date(),wd=now.getDay();
 const fmt=h=>h?h.map(([a,b])=>pad(a)+'h às '+b+'h').join(' e '):'Fechado';
@@ -255,6 +298,104 @@ $('hours').innerHTML=[2,3,4,5,6,0,1].map(d=>`<tr class="${d==wd?'today':''}"><td
   if(nxt)txt=(h[0][1]<=t?'Pausa para o almoço. Voltamos às ':'Fechado agora. Abrimos hoje às ')+nxt[0]+'h';
   else{let d=1;while(!hours[(wd+d)%7])d++;const n=(wd+d)%7;txt='Fechado agora. Abrimos '+(d==1?'amanhã':dayNames[n].toLowerCase())+' às '+hours[n][0][0]+'h'}
   s.textContent=txt}}
+/* agenda própria: grava na Planilha Google pelo Apps Script */
+{
+const API='https://script.google.com/macros/s/AKfycbyrNvbvtqGXXJY2snLDWBVp-cq3IUlNfJgA6KyVg_k3-Zny21xYOkjrbgOicaSj7BbinA/exec'; /* cole aqui a URL do App da Web do Apps Script (termina em /exec) */
+const svcs=groups.flatMap(g=>g.items.map(([n,p,t,f])=>({n,p,t,f,g:g.g})));
+const st={s:0,b:-1,day:null,time:null,busy:null,loading:false,fail:false,sending:false};
+const mon=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const brl=v=>'R$ '+v;
+const fmtDay=k=>{const d=parse(k);return dayNames[d.getDay()]+', '+pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+const free=(m,b)=>{const t=svcs[st.s].t;return !(st.busy||[]).some(o=>o&&o.b===crew[b].n&&m<Number(o.f)&&Number(o.i)<m+t)};
+function slots(day){
+  const d=parse(day),h=hours[d.getDay()];if(!h)return[];
+  const t=svcs[st.s].t,today=ymd(new Date())==day,lim=nowMin()+30,out=[];
+  for(const[a,b]of h)for(let m=a*60;m+t<=b*60;m+=30){
+    const past=today&&m<lim;
+    const ok=!past&&(st.b<0?crew.some((_,i)=>free(m,i)):free(m,st.b));
+    out.push({m,ok});
+  }
+  return out;
+}
+const days=[];{const d=new Date();d.setHours(0,0,0,0);for(let i=0;days.length<14&&i<30;i++){const h=hours[d.getDay()];if(h&&(i>0||h[h.length-1][1]*60-40>nowMin()))days.push(ymd(d));d.setDate(d.getDate()+1)}}
+
+$('svc').innerHTML=groups.map(g=>`<optgroup label="${g.g}">${svcs.map((s,i)=>s.g==g.g?`<option value="${i}">${s.n} · ${s.f?'a partir de ':''}${brl(s.p)}</option>`:'').join('')}</optgroup>`).join('');
+function drawWho(){$('who').innerHTML=[{n:'Qualquer um'}].concat(crew).map((c,i)=>`<button type="button" class="pick" data-b="${i-1}" aria-pressed="${st.b==i-1}">${c.f?`<span class="av" style="--i:var(--${c.f})"></span>`:''}${c.n}</button>`).join('')}
+function drawDays(){$('days').innerHTML=days.map(k=>{const d=parse(k);return`<button type="button" class="pick" data-d="${k}" aria-pressed="${st.day==k}"><small>${dayNames[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><small>${mon[d.getMonth()]}</small></button>`}).join('')}
+function drawSlots(){
+  const el=$('slots');
+  if(!st.day){el.innerHTML='<p class="empty">Escolha um dia para ver os horários livres.</p>';return}
+  if(st.loading){el.innerHTML='<p class="empty">Carregando horários livres…</p>';return}
+  if(st.fail){el.innerHTML='<p class="empty">Não foi possível ver a agenda agora. Tente de novo em instantes ou chame no WhatsApp (84) 98865-4992.</p>';return}
+  const l=slots(st.day);
+  if(st.time!=null&&!l.some(s=>s.ok&&s.m==st.time))st.time=null;
+  el.innerHTML=l.some(s=>s.ok)?l.map(s=>`<button type="button" class="pick" data-t="${s.m}" aria-pressed="${st.time==s.m}" ${s.ok?'':'disabled aria-label="'+hm(s.m)+' ocupado"'}>${hm(s.m)}</button>`).join(''):'<p class="empty">Sem horários livres neste dia para esse serviço. Tente outro dia ou outro barbeiro.</p>';
+}
+function drawSum(){
+  const s=svcs[st.s];
+  const rows=[['Serviço',s.n],['Barbeiro',st.b<0?'Qualquer um':crew[st.b].n],['Dia',st.day?fmtDay(st.day):'a escolher'],['Horário',st.time!=null?hm(st.time)+' às '+hm(st.time+s.t):'a escolher']];
+  $('sum').innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+`<dt>Valor</dt><dd class="tot">${s.f?'<small style="font:400 13px Archivo,sans-serif">a partir de </small>':''}${brl(s.p)}</dd>`;
+}
+function all(){drawWho();drawDays();drawSlots();drawSum()}
+let seq=0;
+async function load(day){
+  const id=++seq;st.busy=null;st.fail=false;
+  if(!API){st.busy=[];st.loading=false;drawSlots();return}
+  st.loading=true;drawSlots();
+  const timer=new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),12000));
+  try{
+    const r=await Promise.race([fetch(API+'?acao=ocupados&data='+encodeURIComponent(day)),timer]);
+    const j=await r.json();
+    if(id!==seq)return;
+    st.busy=Array.isArray(j.ocupados)?j.ocupados:[];
+  }catch(e){if(id!==seq)return;st.fail=true}
+  st.loading=false;drawSlots();drawSum();
+}
+try{$('nome').value=localStorage.getItem('bob-nome')||'';$('tel').value=localStorage.getItem('bob-tel')||''}catch(e){}
+if(!API)$('aviso').hidden=false;
+$('tel').addEventListener('input',()=>{const v=$('tel').value.replace(/\D/g,'').slice(0,11);$('tel').value=v.length>6?`(${v.slice(0,2)}) ${v.slice(2,v.length-4)}-${v.slice(-4)}`:v.length>2?`(${v.slice(0,2)}) ${v.slice(2)}`:v});
+$('svc').addEventListener('change',()=>{st.s=+$('svc').value;drawSlots();drawSum()});
+$('f').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b||b.disabled)return;
+  if(b.dataset.b!=null){st.b=+b.dataset.b;drawWho();drawSlots()}
+  else if(b.dataset.d){if(st.day!==b.dataset.d){st.day=b.dataset.d;st.time=null;drawDays();load(st.day)}}
+  else if(b.dataset.t){st.time=+b.dataset.t;drawSlots()}
+  $('err').textContent='';drawSum();
+  const k=b.dataset.b!=null?'b':b.dataset.d?'d':'t',sel=document.querySelector(`#f .pick[data-${k}="${b.dataset[k]}"]`);if(sel)sel.focus()});
+$('f').addEventListener('submit',async e=>{e.preventDefault();if(st.sending)return;
+  const nome=$('nome').value.trim(),tel=$('tel').value.replace(/\D/g,''),obs=$('obs').value.trim();
+  const err=!st.day?'Escolha o dia.':st.time==null?'Escolha o horário.':nome.length<2?'Digite seu nome.':tel.length<10?'Digite seu WhatsApp com DDD.':!API?'A agenda online ainda não está ligada. Agende pelo WhatsApp (84) 98865-4992.':'';
+  $('err').textContent=err;if(err)return;
+  try{localStorage.setItem('bob-nome',nome);localStorage.setItem('bob-tel',$('tel').value)}catch(x){}
+  const s=svcs[st.s],day=st.day,time=st.time;
+  st.sending=true;$('go').disabled=true;$('go').textContent='Enviando…';
+  let j=null;
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({servico:s.n,barbeiro:st.b<0?'Qualquer um':crew[st.b].n,data:day,inicio:time,nome,telefone:tel,obs})});j=await r.json()}catch(x){}
+  st.sending=false;$('go').disabled=false;$('go').textContent='Confirmar agendamento';
+  if(j&&j.ok){
+    const barb=crew.some(c=>c.n===j.barbeiro)?j.barbeiro:(st.b<0?'um dos barbeiros':crew[st.b].n);
+    $('doneTxt').textContent=`${nome.split(' ')[0]}, seu ${s.n.toLowerCase()} com ${barb} está marcado para ${fmtDay(day).toLowerCase()} às ${hm(time)}. Valor: ${s.f?'a partir de ':''}${brl(s.p)}, pago na barbearia.`;
+    $('doneId').textContent=String(j.id||'').replace(/[^A-Z0-9]/gi,'').slice(0,8);
+    $('sumBox').hidden=true;$('done').hidden=false;$('obs').value='';
+    st.time=null;load(day);$('done').scrollIntoView({block:'nearest'});
+  }else if(j&&j.erro==='ocupado'){
+    $('err').textContent='Esse horário acabou de ser ocupado. Escolha outro, por favor.';st.time=null;load(day);drawSum();
+  }else if(j&&j.erro==='horario'){
+    $('err').textContent='Esse horário não está mais disponível. Escolha outro, por favor.';st.time=null;load(day);drawSum();
+  }else{
+    $('err').textContent='Não conseguimos confirmar agora. Tente de novo ou chame no WhatsApp (84) 98865-4992.';
+  }
+});
+$('again').addEventListener('click',()=>{$('done').hidden=true;$('sumBox').hidden=false;$('f').scrollIntoView({block:'start'})});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-s],a[data-b]');if(!a)return;
+  if(a.dataset.s){const i=svcs.findIndex(s=>s.n==a.dataset.s);if(i>=0){st.s=i;$('svc').value=i}}
+  if(a.dataset.b){st.b=crew.findIndex(c=>c.n==a.dataset.b)}
+  drawWho();drawSlots();drawSum()});
+all();
+}
 }
 /* rolagem suave nos links internos */
 {

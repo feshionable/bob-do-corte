@@ -1,6 +1,6 @@
 # Agenda própria da Bob do Corte: como ligar
 
-A página `agenda/` agenda pelo próprio site. Cada agendamento vira uma linha numa Planilha Google da barbearia, o barbeiro escolhido recebe um e-mail na hora (com cópia para a barbearia) e, todo dia às 7h, cada barbeiro recebe a lista dos cortes do dia.
+O site agenda pelo próprio `index.html` (página principal). Cada agendamento vira uma linha numa Planilha Google da barbearia, o barbeiro escolhido recebe um e-mail na hora (com cópia para a barbearia) e, todo dia às 7h, cada barbeiro recebe a lista dos cortes do dia.
 
 Leva uns 10 minutos, uma vez só. Use a conta Google da barbearia.
 
@@ -26,7 +26,7 @@ Leva uns 10 minutos, uma vez só. Use a conta Google da barbearia.
 4. **Implantar** e copie a **URL do app da Web** (termina em `/exec`).
 
 ## 5. Ligar no site
-Mande essa URL para o Claude, ou edite `agenda/index.html` no GitHub, procure `const API=''` e cole a URL entre as aspas: `const API='https://script.google.com/macros/s/.../exec';`. Salve com **Commit changes**.
+Mande essa URL para o Claude, ou edite o `index.html` da raiz no GitHub, procure `const API=''` e cole a URL entre as aspas: `const API='https://script.google.com/macros/s/.../exec';`. Salve com **Commit changes**.
 
 ## No dia a dia
 - **Ver a agenda:** abra a planilha (no celular, pelo app Google Planilhas). Filtre pela coluna *Data*.
