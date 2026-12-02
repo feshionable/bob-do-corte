@@ -82,12 +82,18 @@ function agoraMin() { return minutos(Utilities.formatDate(new Date(), CONFIG.FUS
 function dataBR(data) { const p = data.split('-'); return p[2] + '/' + p[1]; }
 const NOMES_DIA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
+/** Lê o texto que aparece na célula, para evitar o erro de fuso do Google em horas e datas. */
+function normData(s) {
+  s = String(s).trim();
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  return m ? m[3] + '-' + pad(m[2]) + '-' + pad(m[1]) : s;
+}
 function linhas(data) {
   const sh = aba();
   const n = sh.getLastRow();
   if (n < 2) return [];
-  return sh.getRange(2, 1, n - 1, CAB.length).getValues()
-    .filter(r => txtData(r[C.data]) === data && r[C.status] !== 'Cancelado');
+  return sh.getRange(2, 1, n - 1, CAB.length).getDisplayValues()
+    .filter(r => normData(r[C.data]) === data && r[C.status] !== 'Cancelado');
 }
 
 /** Horários ocupados de um dia: só barbeiro, início e fim. Nenhum dado de cliente sai daqui. */
@@ -139,7 +145,7 @@ function doPost(e) {
 
     const id = Utilities.getUuid().slice(0, 6).toUpperCase();
     const criado = Utilities.formatDate(new Date(), CONFIG.FUSO, 'dd/MM/yyyy HH:mm');
-    aba().appendRow([criado, data, hm(ini), d.servico, preco, dur, barb, nome, tel, obs, 'Confirmado', id]);
+    aba().appendRow(["'" + criado, "'" + data, "'" + hm(ini), d.servico, preco, dur, barb, nome, "'" + tel, obs, 'Confirmado', id]);
     SpreadsheetApp.flush();
     avisar({ data, ini, dur, servico: d.servico, preco, barb, nome, tel, obs, id });
     return json({ ok: true, id: id, barbeiro: barb, hora: hm(ini) });
