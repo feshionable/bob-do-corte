@@ -300,7 +300,7 @@ $('hours').innerHTML=[2,3,4,5,6,0,1].map(d=>`<tr class="${d==wd?'today':''}"><td
   s.textContent=txt}}
 /* agenda própria: grava na Planilha Google pelo Apps Script */
 {
-const API=''; /* cole aqui a URL do App da Web do Apps Script (termina em /exec) */
+const API='https://script.google.com/macros/s/AKfycbyrNvbvtqGXXJY2snLDWBVp-cq3IUlNfJgA6KyVg_k3-Zny21xYOkjrbgOicaSj7BbinA/exec'; /* cole aqui a URL do App da Web do Apps Script (termina em /exec) */
 const svcs=groups.flatMap(g=>g.items.map(([n,p,t,f])=>({n,p,t,f,g:g.g})));
 const st={s:0,b:-1,day:null,time:null,busy:null,loading:false,fail:false,sending:false};
 const mon=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
