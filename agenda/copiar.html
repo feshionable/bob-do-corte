@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copiar código da agenda · Bob do Corte</title><meta name="robots" content="noindex">
+<style>
+body{margin:0;background:#0a1a3a;color:#fff;font:16px/1.5 Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+main{max-width:520px;width:100%;background:#0f2550;border-radius:16px;padding:28px}
+h1{font:700 24px Georgia,serif;margin:0 0 8px}p{color:#c4d3f0;margin:0 0 18px}
+button{width:100%;font:700 17px Arial,sans-serif;background:#1565d8;color:#fff;border:0;border-radius:10px;padding:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+#st{margin-top:14px;min-height:24px;font-weight:700}.ok{color:#5fe08a}.er{color:#ff9a9a}
+ol{color:#c4d3f0;padding-left:20px;margin:18px 0 0}textarea{width:100%;height:120px;margin-top:12px;display:none;font:12px Consolas,monospace;box-sizing:border-box}
+</style></head><body><main>
+<h1>Código da agenda</h1>
+<p>Copia o <b>Código.gs</b> inteiro, do começo ao fim, para colar no Apps Script.</p>
+<button id="b" disabled>Carregando…</button>
+<div id="st" role="status"></div>
+<textarea id="t" readonly aria-label="Código completo"></textarea>
+<ol>
+<li>No Apps Script, clique dentro do código, aperte <b>Ctrl+A</b> e <b>Delete</b> (fica vazio).</li>
+<li>Aperte <b>Ctrl+V</b> para colar.</li>
+<li>Troque os e-mails do <b>CONFIG</b> pelos reais e clique em <b>Salvar</b>.</li>
+</ol>
+</main>
+<script>
+const b=document.getElementById('b'),st=document.getElementById('st'),ta=document.getElementById('t');let code='';
+fetch('Code.gs?v='+Date.now()).then(r=>r.ok?r.text():Promise.reject()).then(t=>{code=t;b.disabled=false;b.textContent='Copiar código ('+t.split('\n').length+' linhas)'})
+ .catch(()=>{b.textContent='Não carregou';st.className='er';st.textContent='Recarregue a página.'});
+b.onclick=async()=>{try{await navigator.clipboard.writeText(code);st.className='ok';st.textContent='Copiado! Agora cole no Apps Script.'}
+ catch(e){ta.style.display='block';ta.value=code;ta.select();st.className='er';st.textContent='Seu navegador bloqueou. Segure no texto abaixo, Selecionar tudo e Copiar.'}};
+</script></body></html>
