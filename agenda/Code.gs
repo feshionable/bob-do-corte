@@ -158,9 +158,96 @@ function doPost(e) {
 
 function emailValido(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s || '') && !/^email-d/.test(s); }
 
-function avisar(a) {
+/* ---------- E-mails bonitos (HTML com fotos) ---------- */
+const SITE = 'https://feshionable.github.io/bob-do-corte/';
+const IMAGENS = {
+  topo: SITE + 'agenda/email-topo.jpg',
+  Bob: SITE + 'agenda/email-bob.jpg',
+  Ewerton: SITE + 'agenda/email-ewerton.jpg',
+  Joab: SITE + 'agenda/email-joab.jpg'
+};
+
+/** Baixa a foto (guarda 6h no cache) e devolve o anexo, ou null se não conseguir. */
+function imagem(k) {
+  const url = IMAGENS[k]; if (!url) return null;
+  const cache = CacheService.getScriptCache(), chave = 'img_' + k;
+  try {
+    let b64 = cache.get(chave);
+    if (!b64) {
+      const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) return null;
+      b64 = Utilities.base64Encode(r.getContent());
+      if (b64.length < 99000) cache.put(chave, b64, 21600);
+    }
+    return Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', k.toLowerCase() + '.jpg');
+  } catch (x) { return null; }
+}
+function imagens(ks) { const o = {}; ks.forEach(k => { const b = imagem(k); if (b) o[k.toLowerCase()] = b; }); return o; }
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function soNum(t) { return String(t).replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); }
+function telBR(t) { t = soNum(t); return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7) : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : t; }
+function waLink(t, msg) { return 'https://wa.me/55' + soNum(t) + (msg ? '?text=' + encodeURIComponent(msg) : ''); }
+function maiuscula(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function avatar(b, img, px) {
+  const k = String(b).toLowerCase();
+  if (img[k]) return '<img src="cid:' + k + '" width="' + px + '" height="' + px + '" alt="' + esc(b) + '" style="display:block;width:' + px + 'px;height:' + px + 'px;border-radius:50%;border:3px solid #1565d8">';
+  return '<div style="width:' + px + 'px;height:' + px + 'px;line-height:' + px + 'px;border-radius:50%;background:#1565d8;color:#ffffff;text-align:center;font:700 ' + Math.round(px / 2.2) + 'px Georgia,serif">' + esc(String(b).charAt(0)) + '</div>';
+}
+function botao(href, texto, cor) {
+  return '<a href="' + esc(href) + '" style="display:inline-block;background:' + cor + ';color:#ffffff;text-decoration:none;font:700 14px Arial,sans-serif;padding:13px 20px;border-radius:8px;margin:4px 8px 4px 0">' + texto + '</a>';
+}
+/** Moldura do e-mail: cabeçalho azul-marinho com o "B", foto do salão, conteúdo e rodapé. */
+function moldura(img, etiqueta, titulo, sub, miolo) {
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:0;background:#e9edf4">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9edf4"><tr><td align="center" style="padding:24px 10px">' +
+    '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#0a1a3a">' +
+    '<tr><td style="background:#0a1a3a;padding:16px 22px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>' +
+    '<td width="42" height="42" style="width:42px;height:42px;border-radius:50%;background:#ffffff;color:#0a1a3a;text-align:center;font:700 26px/42px Georgia,serif">B</td>' +
+    '<td style="padding-left:12px;color:#ffffff;font:700 18px Georgia,serif">Bob do Corte<br><span style="font:400 10px Arial,sans-serif;color:#8fb4ff;letter-spacing:2px">BARBEARIA · QUINTAS, NATAL</span></td>' +
+    '</tr></table></td></tr>' +
+    (img.topo ? '<tr><td style="padding:0;line-height:0"><img src="cid:topo" width="560" alt="Barbearia Bob do Corte" style="display:block;width:100%;max-width:560px;height:auto;border:0"></td></tr>' : '') +
+    '<tr><td style="padding:24px 22px 4px"><div style="font:700 11px Arial,sans-serif;letter-spacing:2px;color:#1565d8">' + etiqueta + '</div>' +
+    '<div style="font:700 26px Georgia,serif;color:#0a1a3a;margin-top:6px">' + titulo + '</div>' +
+    (sub ? '<div style="font:15px Arial,sans-serif;color:#51607a;margin-top:4px">' + sub + '</div>' : '') + '</td></tr>' +
+    '<tr><td style="padding:14px 22px 24px">' + miolo + '</td></tr>' +
+    '<tr><td style="background:#0a1a3a;padding:18px 22px;font:12px/1.7 Arial,sans-serif;color:#9fb0cc">Rua dos Pegas, 1767 A · Quintas · Natal/RN<br>WhatsApp (84) 98865-4992 · <a href="' + SITE + '" style="color:#8fb4ff">site da barbearia</a><br><span style="color:#6c7d99">Aviso automático da agenda do site.</span></td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+function enviar(para, cc, assunto, texto, html, img) {
+  const o = { to: para, subject: assunto, body: texto, htmlBody: html, inlineImages: img, name: 'Agenda Bob do Corte' };
+  if (cc) o.cc = cc;
+  MailApp.sendEmail(o);
+}
+
+function avisar(a, soBarbearia) {
   const quando = NOMES_DIA[diaSemana(a.data)] + ', ' + dataBR(a.data) + ' às ' + hm(a.ini);
-  const assunto = 'Novo agendamento: ' + dataBR(a.data) + ' ' + hm(a.ini) + ' - ' + a.servico + ' com ' + a.barb;
+  const assunto = '✂ Novo agendamento: ' + dataBR(a.data) + ' ' + hm(a.ini) + ' · ' + a.servico + ' com ' + a.barb;
+  const primeiro = String(a.nome).trim().split(/\s+/)[0];
+  const msgCliente = 'Olá, ' + primeiro + '! Aqui é da Barbearia Bob do Corte. Confirmando seu horário: ' + a.servico + ', ' + quando + ', com ' + a.barb + '. Até lá!';
+  const img = imagens(['topo', a.barb]);
+  const linha = (k, v) => '<tr><td style="padding:11px 0;border-bottom:1px solid #e6eaf2;font:13px Arial,sans-serif;color:#6c7d99;width:105px;vertical-align:top">' + k + '</td>' +
+    '<td style="padding:11px 0;border-bottom:1px solid #e6eaf2;font:600 15px Arial,sans-serif;color:#0a1a3a">' + v + '</td></tr>';
+  const miolo =
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5fb;border-radius:12px"><tr>' +
+    '<td width="78" style="padding:14px 0 14px 14px;width:78px">' + avatar(a.barb, img, 70) + '</td>' +
+    '<td style="padding:14px 10px"><div style="font:12px Arial,sans-serif;color:#6c7d99">Barbeiro</div><div style="font:700 21px Georgia,serif;color:#0a1a3a">' + esc(a.barb) + '</div></td>' +
+    '<td align="right" style="padding:14px 16px 14px 0"><div style="font:700 32px Georgia,serif;color:#1565d8;line-height:1">' + hm(a.ini) + '</div><div style="font:12px Arial,sans-serif;color:#6c7d99;margin-top:5px">até ' + hm(a.ini + a.dur) + '</div></td>' +
+    '</tr></table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">' +
+    linha('Dia', maiuscula(NOMES_DIA[diaSemana(a.data)]) + ', ' + dataBR(a.data)) +
+    linha('Serviço', esc(a.servico)) +
+    linha('Valor', 'R$ ' + esc(a.preco)) +
+    linha('Cliente', esc(a.nome)) +
+    linha('WhatsApp', '<a href="' + waLink(a.tel) + '" style="color:#1565d8;text-decoration:none">' + telBR(a.tel) + '</a>') +
+    (a.obs ? linha('Observação', esc(a.obs)) : '') +
+    linha('Código', '<span style="font-family:Consolas,monospace;letter-spacing:1px">' + esc(a.id) + '</span>') +
+    '</table>' +
+    '<div style="margin-top:20px">' + botao(waLink(a.tel, msgCliente), 'Confirmar com o cliente no WhatsApp', '#1ea952') + botao(SpreadsheetApp.getActive().getUrl(), 'Abrir a planilha', '#0a1a3a') + '</div>' +
+    '<p style="font:13px/1.5 Arial,sans-serif;color:#6c7d99;margin:16px 0 0">Para cancelar, mude o Status para <b>Cancelado</b> na planilha. O horário volta a ficar livre no site.</p>';
+  const html = moldura(img, 'NOVO AGENDAMENTO PELO SITE', esc(primeiro) + ' marcou um horário', esc(a.servico) + ' · ' + quando, miolo);
   const corpo = [
     'Novo agendamento pelo site da Bob do Corte',
     '',
@@ -175,28 +262,60 @@ function avisar(a) {
     'Para cancelar, mude o Status para "Cancelado" na planilha. O horário volta a ficar livre no site.',
     SpreadsheetApp.getActive().getUrl()
   ].filter(x => x !== '').join('\n');
-  const para = CONFIG.BARBEIROS[a.barb];
+  const para = soBarbearia ? '' : CONFIG.BARBEIROS[a.barb];
   const loja = CONFIG.EMAIL_BARBEARIA;
   try {
-    if (emailValido(para)) MailApp.sendEmail({ to: para, cc: emailValido(loja) ? loja : '', subject: assunto, body: corpo, name: 'Agenda Bob do Corte' });
-    else if (emailValido(loja)) MailApp.sendEmail({ to: loja, subject: assunto, body: corpo, name: 'Agenda Bob do Corte' });
-  } catch (x) {}
+    if (emailValido(para)) enviar(para, emailValido(loja) ? loja : '', assunto, corpo, html, img);
+    else if (emailValido(loja)) enviar(loja, '', assunto, corpo, html, img);
+  } catch (x) {
+    // se o HTML falhar por algum motivo, manda pelo menos o texto simples
+    try { MailApp.sendEmail({ to: emailValido(para) ? para : loja, subject: assunto, body: corpo, name: 'Agenda Bob do Corte' }); } catch (y) {}
+  }
 }
 
 /** Todo dia às 7h: cada barbeiro recebe a lista dele, e a barbearia recebe a lista completa. */
 function resumoDoDia() {
   const data = hoje();
-  const dia = linhas(data).map(r => ({ h: txtHora(r[C.hora]), b: String(r[C.barbeiro]), s: r[C.servico], c: r[C.cliente], t: String(r[C.tel]) }))
+  const dia = linhas(data).map(r => ({ h: txtHora(r[C.hora]), b: String(r[C.barbeiro]), s: String(r[C.servico]), c: String(r[C.cliente]), t: String(r[C.tel]) }))
     .sort((x, y) => x.h.localeCompare(y.h));
-  const titulo = 'Agenda de ' + NOMES_DIA[diaSemana(data)] + ', ' + dataBR(data);
-  const lista = l => l.length ? l.map(x => x.h + '  ' + x.s + '  -  ' + x.c + '  (' + x.t + ')').join('\n') : 'Nenhum horário marcado pelo site.';
-  Object.keys(CONFIG.BARBEIROS).forEach(b => {
+  const quando = NOMES_DIA[diaSemana(data)] + ', ' + dataBR(data);
+  const titulo = 'Agenda de ' + quando;
+  const nomes = Object.keys(CONFIG.BARBEIROS);
+  const todas = imagens(['topo'].concat(nomes));
+  const so = ks => { const o = {}; ks.forEach(k => { k = k.toLowerCase(); if (todas[k]) o[k] = todas[k]; }); return o; };
+  const qtd = n => n + (n === 1 ? ' horário' : ' horários');
+  const texto = l => l.length ? l.map(x => x.h + '  ' + x.s + '  -  ' + x.c + '  (' + telBR(x.t) + ')').join('\n') : 'Nenhum horário marcado pelo site.';
+  const tabela = l => l.length
+    ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + l.map(x =>
+        '<tr><td width="70" style="padding:12px 0;border-bottom:1px solid #e6eaf2;font:700 18px Georgia,serif;color:#1565d8;vertical-align:top;width:70px">' + esc(x.h) + '</td>' +
+        '<td style="padding:12px 0;border-bottom:1px solid #e6eaf2"><div style="font:600 15px Arial,sans-serif;color:#0a1a3a">' + esc(x.s) + '</div>' +
+        '<div style="font:13px Arial,sans-serif;color:#51607a;margin-top:3px">' + esc(x.c) + ' · <a href="' + waLink(x.t) + '" style="color:#1ea952;text-decoration:none;white-space:nowrap">WhatsApp ' + telBR(x.t) + '</a></div></td></tr>'
+      ).join('') + '</table>'
+    : '<p style="font:14px Arial,sans-serif;color:#6c7d99;margin:8px 0 0">Nenhum horário marcado pelo site.</p>';
+  const cabecaBarbeiro = (b, n, img) =>
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:6px"><tr><td width="52" style="width:52px">' + avatar(b, img, 46) + '</td>' +
+    '<td style="padding-left:12px"><div style="font:700 19px Georgia,serif;color:#0a1a3a">' + esc(b) + '</div><div style="font:13px Arial,sans-serif;color:#6c7d99">' + qtd(n) + '</div></td></tr></table>';
+  const planilha = '<div style="margin-top:22px">' + botao(SpreadsheetApp.getActive().getUrl(), 'Abrir a planilha', '#0a1a3a') + '</div>';
+
+  nomes.forEach(b => {
     const em = CONFIG.BARBEIROS[b];
     const meus = dia.filter(x => x.b === b);
-    if (emailValido(em) && meus.length) MailApp.sendEmail({ to: em, subject: titulo + ' (' + meus.length + ')', body: lista(meus), name: 'Agenda Bob do Corte' });
+    if (!emailValido(em) || !meus.length) return;
+    const img = so(['topo', b]);
+    const html = moldura(img, 'SUA AGENDA DE HOJE', 'Bom dia, ' + esc(b) + '!', maiuscula(quando) + ' · ' + qtd(meus.length), tabela(meus) + planilha);
+    try { enviar(em, '', titulo + ' (' + meus.length + ')', texto(meus), html, img); } catch (x) {}
   });
+
   if (emailValido(CONFIG.EMAIL_BARBEARIA)) {
-    const corpo = Object.keys(CONFIG.BARBEIROS).map(b => b + ':\n' + lista(dia.filter(x => x.b === b))).join('\n\n');
-    MailApp.sendEmail({ to: CONFIG.EMAIL_BARBEARIA, subject: titulo + ' (' + dia.length + ' no total)', body: corpo, name: 'Agenda Bob do Corte' });
+    const html = moldura(todas, 'RESUMO DO DIA', maiuscula(quando), qtd(dia.length) + ' marcados pelo site',
+      nomes.map(b => { const l = dia.filter(x => x.b === b); return '<div style="margin-bottom:20px">' + cabecaBarbeiro(b, l.length, todas) + tabela(l) + '</div>'; }).join('') + planilha);
+    const corpo = nomes.map(b => b + ':\n' + texto(dia.filter(x => x.b === b))).join('\n\n');
+    try { enviar(CONFIG.EMAIL_BARBEARIA, '', titulo + ' (' + dia.length + ' no total)', corpo, html, todas); } catch (x) {}
   }
+}
+
+/** Rode esta função uma vez pelo editor para receber no e-mail da barbearia um exemplo do aviso novo. */
+function testarEmail() {
+  const d = hoje();
+  avisar({ data: d, ini: 14 * 60, dur: 45, servico: 'Corte degradê', preco: 27, barb: 'Bob', nome: 'Cliente Exemplo', tel: '84999990000', obs: 'Só um teste do e-mail novo', id: 'TESTE1' }, true);
 }
