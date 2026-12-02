@@ -42,14 +42,15 @@ const SERVICOS = {
 
 // ===== daqui para baixo não precisa mexer =====
 const ABA = 'Agendamentos';
-const CAB = ['Criado em', 'Data', 'Hora', 'Serviço', 'Valor (R$)', 'Duração (min)', 'Barbeiro', 'Cliente', 'WhatsApp', 'Observação', 'Status', 'Código'];
-const C = { criado: 0, data: 1, hora: 2, servico: 3, valor: 4, dur: 5, barbeiro: 6, cliente: 7, tel: 8, obs: 9, status: 10, id: 11 };
+const CAB = ['Criado em', 'Data', 'Hora', 'Serviço', 'Valor (R$)', 'Duração (min)', 'Barbeiro', 'Cliente', 'WhatsApp', 'Observação', 'Status', 'Código', 'E-mail do cliente', 'Lembrete enviado'];
+const C = { criado: 0, data: 1, hora: 2, servico: 3, valor: 4, dur: 5, barbeiro: 6, cliente: 7, tel: 8, obs: 9, status: 10, id: 11, email: 12, lembrete: 13 };
 
-/** Rode uma vez: cria a aba e o resumo diário às 7h. */
+/** Rode uma vez (e de novo sempre que atualizar o código): cria a aba, o resumo das 7h e o lembrete de 1 hora antes. */
 function instalar() {
   aba();
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'resumoDoDia').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.getProjectTriggers().filter(t => ['resumoDoDia', 'lembretes'].indexOf(t.getHandlerFunction()) >= 0).forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('resumoDoDia').timeBased().everyDays(1).atHour(7).inTimezone(CONFIG.FUSO).create();
+  ScriptApp.newTrigger('lembretes').timeBased().everyMinutes(10).create();
 }
 
 function aba() {
@@ -63,6 +64,10 @@ function aba() {
     sh.getRange('B:C').setNumberFormat('@');
     sh.getRange('I:I').setNumberFormat('@');
     sh.getRange('K2:K').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['Confirmado', 'Concluído', 'Cancelado', 'Faltou']).build());
+  }
+  if (sh.getLastColumn() < CAB.length) {
+    // planilha criada pela versão antiga: acrescenta as colunas novas no fim
+    sh.getRange(1, 1, 1, CAB.length).setValues([CAB]).setFontWeight('bold').setBackground('#0a1a3a').setFontColor('#ffffff');
   }
   return sh;
 }
@@ -125,6 +130,8 @@ function doPost(e) {
     const nome = String(d.nome || '').trim().slice(0, 80);
     const tel = String(d.telefone || '').replace(/\D/g, '').slice(0, 13);
     const obs = String(d.obs || '').trim().slice(0, 200);
+    let email = String(d.email || '').trim().slice(0, 120);
+    if (!emailValido(email)) email = '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isInteger(ini) || ini % 30) return json({ ok: false, erro: 'horario' });
     if (nome.length < 2 || tel.length < 10) return json({ ok: false, erro: 'dados' });
 
@@ -145,9 +152,9 @@ function doPost(e) {
 
     const id = Utilities.getUuid().slice(0, 6).toUpperCase();
     const criado = Utilities.formatDate(new Date(), CONFIG.FUSO, 'dd/MM/yyyy HH:mm');
-    aba().appendRow(["'" + criado, "'" + data, "'" + hm(ini), d.servico, preco, dur, barb, nome, "'" + tel, obs, 'Confirmado', id]);
+    aba().appendRow(["'" + criado, "'" + data, "'" + hm(ini), d.servico, preco, dur, barb, nome, "'" + tel, obs, 'Confirmado', id, email, '']);
     SpreadsheetApp.flush();
-    avisar({ data, ini, dur, servico: d.servico, preco, barb, nome, tel, obs, id });
+    avisar({ data, ini, dur, servico: d.servico, preco, barb, nome, tel, email, obs, id });
     return json({ ok: true, id: id, barbeiro: barb, hora: hm(ini) });
   } catch (err) {
     return json({ ok: false, erro: 'falha' });
@@ -242,6 +249,7 @@ function avisar(a, soBarbearia) {
     linha('Valor', 'R$ ' + esc(a.preco)) +
     linha('Cliente', esc(a.nome)) +
     linha('WhatsApp', '<a href="' + waLink(a.tel) + '" style="color:#1565d8;text-decoration:none">' + telBR(a.tel) + '</a>') +
+    (a.email ? linha('E-mail', esc(a.email) + '<div style="font:400 12px Arial,sans-serif;color:#6c7d99;margin-top:2px">recebe lembrete 1 hora antes</div>') : '') +
     (a.obs ? linha('Observação', esc(a.obs)) : '') +
     linha('Código', '<span style="font-family:Consolas,monospace;letter-spacing:1px">' + esc(a.id) + '</span>') +
     '</table>' +
@@ -312,6 +320,71 @@ function resumoDoDia() {
     const corpo = nomes.map(b => b + ':\n' + texto(dia.filter(x => x.b === b))).join('\n\n');
     try { enviar(CONFIG.EMAIL_BARBEARIA, '', titulo + ' (' + dia.length + ' no total)', corpo, html, todas); } catch (x) {}
   }
+}
+
+/* ---------- Lembrete para o cliente, 1 hora antes ---------- */
+const MAPA = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Barbearia Bob do Corte, Rua dos Pegas, 1767 A, Quintas, Natal - RN');
+
+/** Roda sozinho a cada 10 minutos: manda o lembrete para quem marcou com e-mail e começa daqui a uns 60 minutos. */
+function lembretes() {
+  const sh = aba();
+  const n = sh.getLastRow();
+  if (n < 2) return;
+  const dados = sh.getRange(2, 1, n - 1, CAB.length).getDisplayValues();
+  const hj = hoje(), agora = agoraMin();
+  dados.forEach((r, i) => {
+    if (normData(r[C.data]) !== hj || r[C.status] !== 'Confirmado' || r[C.lembrete] || !emailValido(r[C.email])) return;
+    const ini = minutos(txtHora(r[C.hora]));
+    const falta = ini - agora;
+    if (falta > 70 || falta < 20) return;  // a cada 10 min, cai entre 60 e 70 min antes
+    const ok = lembrar({ email: r[C.email], nome: r[C.cliente], servico: r[C.servico], barb: r[C.barbeiro], data: hj, ini: ini, dur: Number(r[C.dur] || 30), preco: r[C.valor], id: r[C.id], falta: falta });
+    sh.getRange(i + 2, C.lembrete + 1).setValue("'" + Utilities.formatDate(new Date(), CONFIG.FUSO, 'dd/MM HH:mm') + (ok ? '' : ' (falhou)'));
+  });
+}
+
+function lembrar(a) {
+  const primeiro = String(a.nome).trim().split(/\s+/)[0];
+  const img = imagens(['topo', a.barb]);
+  const zap = 'https://wa.me/55' + soNum(CONFIG.WHATSAPP);
+  const msgRemarcar = 'Olá! Sou ' + primeiro + ', tenho ' + a.servico + ' hoje às ' + hm(a.ini) + ' com ' + a.barb + ' (código ' + a.id + ') e preciso remarcar.';
+  const linha = (k, v) => '<tr><td style="padding:10px 0;border-bottom:1px solid #e6eaf2;font:13px Arial,sans-serif;color:#6c7d99;width:105px">' + k + '</td>' +
+    '<td style="padding:10px 0;border-bottom:1px solid #e6eaf2;font:600 15px Arial,sans-serif;color:#0a1a3a">' + v + '</td></tr>';
+  const miolo =
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5fb;border-radius:12px"><tr>' +
+    '<td width="78" style="padding:14px 0 14px 14px;width:78px">' + avatar(a.barb, img, 70) + '</td>' +
+    '<td style="padding:14px 10px"><div style="font:12px Arial,sans-serif;color:#6c7d99">Seu barbeiro</div><div style="font:700 21px Georgia,serif;color:#0a1a3a">' + esc(a.barb) + '</div></td>' +
+    '<td align="right" style="padding:14px 16px 14px 0"><div style="font:12px Arial,sans-serif;color:#6c7d99;margin-bottom:4px">Hoje às</div><div style="font:700 32px Georgia,serif;color:#1565d8;line-height:1">' + hm(a.ini) + '</div></td>' +
+    '</tr></table>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px">' +
+    linha('Serviço', esc(a.servico)) +
+    linha('Valor', 'R$ ' + esc(a.preco) + ' <span style="font-weight:400;color:#6c7d99">(pago na barbearia: dinheiro, crédito ou débito)</span>') +
+    linha('Endereço', 'Rua dos Pegas, 1767 A · Quintas') +
+    linha('Código', '<span style="font-family:Consolas,monospace;letter-spacing:1px">' + esc(a.id) + '</span>') +
+    '</table>' +
+    '<div style="margin-top:20px">' + botao(MAPA, 'Como chegar', '#1565d8') + botao(waLink(CONFIG.WHATSAPP, msgRemarcar), 'Preciso remarcar', '#1ea952') + '</div>' +
+    '<p style="font:13px/1.5 Arial,sans-serif;color:#6c7d99;margin:16px 0 0">Tem estacionamento e Wi-Fi. Se não puder vir, avise no WhatsApp ' + esc(CONFIG.WHATSAPP) + ' para liberarmos o horário para outra pessoa.</p>';
+  const html = moldura(img, 'LEMBRETE DO SEU HORÁRIO', (a.falta && a.falta < 55 ? 'Falta pouco, ' : 'Falta 1 hora, ') + esc(primeiro) + '!', esc(a.servico) + ' com ' + esc(a.barb) + ' hoje às ' + hm(a.ini), miolo);
+  const texto = [
+    'Olá, ' + primeiro + '! Lembrete da Barbearia Bob do Corte:',
+    '',
+    a.servico + ' com ' + a.barb + ' hoje às ' + hm(a.ini) + '.',
+    'Valor: R$ ' + a.preco + ', pago na barbearia.',
+    'Endereço: Rua dos Pegas, 1767 A, Quintas, Natal/RN',
+    'Como chegar: ' + MAPA,
+    '',
+    'Precisa remarcar? Chame no WhatsApp ' + CONFIG.WHATSAPP + ': ' + zap,
+    'Código do agendamento: ' + a.id
+  ].join('\n');
+  const o = { to: a.email, subject: 'Lembrete: ' + a.servico + ' hoje às ' + hm(a.ini) + ' na Bob do Corte', body: texto, htmlBody: html, inlineImages: img, name: 'Barbearia Bob do Corte' };
+  if (emailValido(CONFIG.EMAIL_BARBEARIA)) o.replyTo = CONFIG.EMAIL_BARBEARIA;
+  try { MailApp.sendEmail(o); return true; } catch (x) {
+    try { delete o.htmlBody; delete o.inlineImages; MailApp.sendEmail(o); return true; } catch (y) { return false; }
+  }
+}
+
+/** Rode pelo editor para receber no e-mail da barbearia um exemplo do lembrete que o cliente recebe. */
+function testarLembrete() {
+  lembrar({ email: CONFIG.EMAIL_BARBEARIA, nome: 'Cliente Exemplo', servico: 'Corte degradê', barb: 'Bob', data: hoje(), ini: 15 * 60, dur: 45, preco: 27, id: 'TESTE1' });
 }
 
 /** Rode esta função uma vez pelo editor para receber no e-mail da barbearia um exemplo do aviso novo. */

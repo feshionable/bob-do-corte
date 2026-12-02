@@ -237,10 +237,11 @@ footer span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
         <label for="nome">Seu nome<input id="nome" autocomplete="name" maxlength="80" placeholder="Ex.: João Silva"></label>
         <label for="tel">Seu WhatsApp<input id="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000"></label>
       </div>
+      <label for="email">Seu e-mail (opcional: mandamos um lembrete 1 hora antes)<input id="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="voce@gmail.com"></label>
       <label for="obs">Observação (opcional)<input id="obs" maxlength="200" placeholder="Ex.: é para meu filho de 8 anos"></label>
       <p class="err" id="err" role="alert"></p>
       <button class="btn solid" type="submit" id="go">Confirmar agendamento</button>
-      <p class="small mute">Seu nome e WhatsApp vão só para a barbearia, para confirmar ou remarcar com você.</p>
+      <p class="small mute">Seu nome, WhatsApp e e-mail vão só para a barbearia, para confirmar, lembrar ou remarcar com você.</p>
     </form>
     <aside class="resumo" aria-live="polite">
       <div id="sumBox"><h3>Seu agendamento</h3><dl id="sum"></dl></div>
@@ -355,7 +356,7 @@ async function load(day){
   }catch(e){if(id!==seq)return;st.fail=true}
   st.loading=false;drawSlots();drawSum();
 }
-try{$('nome').value=localStorage.getItem('bob-nome')||'';$('tel').value=localStorage.getItem('bob-tel')||''}catch(e){}
+try{$('nome').value=localStorage.getItem('bob-nome')||'';$('tel').value=localStorage.getItem('bob-tel')||'';$('email').value=localStorage.getItem('bob-email')||''}catch(e){}
 if(!API)$('aviso').hidden=false;
 $('tel').addEventListener('input',()=>{const v=$('tel').value.replace(/\D/g,'').slice(0,11);$('tel').value=v.length>6?`(${v.slice(0,2)}) ${v.slice(2,v.length-4)}-${v.slice(-4)}`:v.length>2?`(${v.slice(0,2)}) ${v.slice(2)}`:v});
 $('svc').addEventListener('change',()=>{st.s=+$('svc').value;drawSlots();drawSum()});
@@ -366,18 +367,18 @@ $('f').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b||b.d
   $('err').textContent='';drawSum();
   const k=b.dataset.b!=null?'b':b.dataset.d?'d':'t',sel=document.querySelector(`#f .pick[data-${k}="${b.dataset[k]}"]`);if(sel)sel.focus()});
 $('f').addEventListener('submit',async e=>{e.preventDefault();if(st.sending)return;
-  const nome=$('nome').value.trim(),tel=$('tel').value.replace(/\D/g,''),obs=$('obs').value.trim();
-  const err=!st.day?'Escolha o dia.':st.time==null?'Escolha o horário.':nome.length<2?'Digite seu nome.':tel.length<10?'Digite seu WhatsApp com DDD.':!API?'A agenda online ainda não está ligada. Agende pelo WhatsApp (84) 98865-4992.':'';
+  const nome=$('nome').value.trim(),tel=$('tel').value.replace(/\D/g,''),obs=$('obs').value.trim(),email=$('email').value.trim();
+  const err=!st.day?'Escolha o dia.':st.time==null?'Escolha o horário.':nome.length<2?'Digite seu nome.':tel.length<10?'Digite seu WhatsApp com DDD.':email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)?'Confira seu e-mail, ou deixe em branco.':!API?'A agenda online ainda não está ligada. Agende pelo WhatsApp (84) 98865-4992.':'';
   $('err').textContent=err;if(err)return;
-  try{localStorage.setItem('bob-nome',nome);localStorage.setItem('bob-tel',$('tel').value)}catch(x){}
+  try{localStorage.setItem('bob-nome',nome);localStorage.setItem('bob-tel',$('tel').value);localStorage.setItem('bob-email',email)}catch(x){}
   const s=svcs[st.s],day=st.day,time=st.time;
   st.sending=true;$('go').disabled=true;$('go').textContent='Enviando…';
   let j=null;
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({servico:s.n,barbeiro:st.b<0?'Qualquer um':crew[st.b].n,data:day,inicio:time,nome,telefone:tel,obs})});j=await r.json()}catch(x){}
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify({servico:s.n,barbeiro:st.b<0?'Qualquer um':crew[st.b].n,data:day,inicio:time,nome,telefone:tel,email,obs})});j=await r.json()}catch(x){}
   st.sending=false;$('go').disabled=false;$('go').textContent='Confirmar agendamento';
   if(j&&j.ok){
     const barb=crew.some(c=>c.n===j.barbeiro)?j.barbeiro:(st.b<0?'um dos barbeiros':crew[st.b].n);
-    $('doneTxt').textContent=`${nome.split(' ')[0]}, seu ${s.n.toLowerCase()} com ${barb} está marcado para ${fmtDay(day).toLowerCase()} às ${hm(time)}. Valor: ${s.f?'a partir de ':''}${brl(s.p)}, pago na barbearia.`;
+    $('doneTxt').textContent=`${nome.split(' ')[0]}, seu ${s.n.toLowerCase()} com ${barb} está marcado para ${fmtDay(day).toLowerCase()} às ${hm(time)}. Valor: ${s.f?'a partir de ':''}${brl(s.p)}, pago na barbearia.${email?` Vamos te lembrar por e-mail 1 hora antes.`:''}`;
     $('doneId').textContent=String(j.id||'').replace(/[^A-Z0-9]/gi,'').slice(0,8);
     $('sumBox').hidden=true;$('done').hidden=false;$('obs').value='';
     st.time=null;load(day);$('done').scrollIntoView({block:'nearest'});
