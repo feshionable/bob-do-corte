@@ -1,6 +1,8 @@
 # Agenda própria da Bob do Corte: como ligar
 
-O site agenda pelo próprio `index.html` (página principal). Cada agendamento vira uma linha numa Planilha Google da barbearia, o barbeiro escolhido recebe um e-mail na hora (com cópia para a barbearia) e, todo dia às 7h, cada barbeiro recebe a lista dos cortes do dia.
+O site agenda pelo próprio `index.html` (página principal). Cada agendamento vira uma linha numa Planilha Google da barbearia, o barbeiro escolhido recebe um e-mail na hora (com cópia para a barbearia) e, todo dia às 7h, cada barbeiro recebe a lista dos cortes do dia. Se o cliente deixar o e-mail, ele recebe um lembrete 1 hora antes do horário (a coluna *Lembrete enviado* da planilha mostra quando foi).
+
+Sempre que atualizar o código, rode **instalar** de novo: ele recria os gatilhos do resumo das 7h e dos lembretes. Para ver como ficam os e-mails, rode **testarEmail** ou **testarLembrete**: os dois mandam um exemplo só para o e-mail da barbearia.
 
 Leva uns 10 minutos, uma vez só. Use a conta Google da barbearia.
 
